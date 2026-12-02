@@ -139,6 +139,18 @@ end
 % correspond to the first fMRI volume of the NEXT run, and for the first
 % fMRI run we impute the expected 6 sec delay (approximate, but accurate
 % enough). Otherwise we can just grab the offset times directly.
+%
+% Available times (with example) are
+%  T1_TrialStart  T2_Response  T2b_CardFlipOnset  T3_FeedbackOnset  T4_FeedbackOffset  T5_TrialEnd
+%          39209        40600              42659             42792              43809        44709
+%
+% Setup for cue/feedback events was 0-duration events at
+%    T1_TrialStart_fMRIsec (Cue) 
+%    T3_FeedbackOnset_fMRIsec (Feedback)
+% 
+% We want T1_TrialStart and T4_FeedbackOffset to delimit the event for a
+% singletask design
+
 Emain = Efull(strcmp(Efull.Procedure,'MainTask'),:);
 offsets = sort(Emain.WaitForScanner_OffsetTime);
 
@@ -156,6 +168,8 @@ for r = [1 2 3 4]
 		(Ebet.T2b_CardFlipOnset(Ebet.Run==r) - offsets(r)) / 1000;
 	Ebet.T3_FeedbackOnset_fMRIsec(Ebet.Run==r) = ...
 		(Ebet.T3_FeedbackOnset(Ebet.Run==r) - offsets(r)) / 1000;
+	Ebet.T4_FeedbackOffset_fMRIsec(Ebet.Run==r) = ...
+		(Ebet.T4_FeedbackOffset(Ebet.Run==r) - offsets(r)) / 1000;
 	fprintf('Run %d first TrialStart: %0.2f sec\n', ...
 		r,min(Ebet.T1_TrialStart_fMRIsec(Ebet.Run==r)));
 end
@@ -339,7 +353,8 @@ else
 		'WinningDeck','Outcome','ProbabilisticLoss','SubOptimalDeckLoss', ...
 		'Offset_fMRI','T1_TrialStart','T1_TrialStart_fMRIsec', ...
 		'T2b_CardFlipOnset','T2b_CardFlipOnset_fMRIsec', ...
-		'T3_FeedbackOnset','T3_FeedbackOnset_fMRIsec' ...
+		'T3_FeedbackOnset','T3_FeedbackOnset_fMRIsec', ...
+        'T4_FeedbackOffset','T4_FeedbackOffset_fMRIsec' ...
 		});
 end
 report_csv = fullfile(out_dir,'eprime_report.csv');
